@@ -1,0 +1,31 @@
+name: Build Pulse Mobile
+
+# Verifies the standalone app in beacon/ on this monorepo.
+# GitHub Pages for the product belongs on NeptuneMonk/Pulse-Mobile.
+# See beacon/.github/workflows/pages.yml and beacon/README.md.
+
+on:
+  pull_request:
+    paths:
+      - 'beacon/**'
+      - '.github/workflows/pulse-mobile-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: beacon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: beacon/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          CI: true
+          PUBLIC_URL: /Pulse-Mobile
