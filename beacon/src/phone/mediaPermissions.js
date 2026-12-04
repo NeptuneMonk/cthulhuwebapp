@@ -17,7 +17,7 @@ export function mediaDevicesAvailable() {
  * @param {{ video?: boolean }} options
  * @returns {Promise<MediaStream>}
  */
-export async function requestUserMedia({ video = false } = {}) {
+export async function requestUserMedia({ video = false, facingMode = 'user' } = {}) {
   if (!mediaDevicesAvailable()) {
     const error = new Error('This device cannot open a microphone or camera');
     error.name = 'NotSupportedError';
@@ -30,11 +30,11 @@ export async function requestUserMedia({ video = false } = {}) {
     audio: { echoCancellation: true, noiseSuppression: true },
   };
   if (video) {
-    constraints.video = {
-      facingMode: 'user',
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-    };
+      constraints.video = {
+        facingMode,
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+      };
   }
 
   try {

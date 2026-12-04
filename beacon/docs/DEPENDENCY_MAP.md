@@ -76,6 +76,8 @@ Runtime libraries, all declared in `beacon/package.json`:
 | `buffer`, `process` | Browser polyfills for the Bitcoin libraries |
 | `react-icons` | Call controls |
 | `sonner` | Toasts |
+| `qrcode.react` | Draws a Pulse ID QR code |
+| `@zxing/browser` | Reads a QR code from a camera stream this app already opened |
 
 Dev: `@craco/craco`, `tailwindcss`, `postcss`, `autoprefixer`. Craco only adds the Buffer polyfill and an optional `uint8array-tools` alias. There is no Tailwind component library from Cthulhu and no Radix/shadcn copy.
 

@@ -24,6 +24,7 @@ Each line is a move, a trim, or a behavior change from Cthulhu to Pulse Mobile. 
 | `IncomingCallAlert.js` | Kept. Label says the ring arrived on the Elektron mempool. |
 | `CallSettings.js` | Rewritten against local storage and IndexedDB. Same toggles (accept calls, answering machine, greeting, status). No IPFS upload. |
 | `WalkieTalkiePage.js` | Not moved. Its mempool RING handler, glare rule (higher address yields), self-filter (main and change address), and 10-second duplicate suppression were ported into `PulseApp.js`. Radio UI, push-to-talk, mesh monitor, and profile API lookups were not. |
+| Contacts | Replaced the address book as the way you meet someone. A Pulse ID (`pulse://id`) bundles address + pkx + pky, shown as a QR code and as copyable text. Scanning uses the camera through `requestUserMedia`. Recent IDs stay in local storage. |
 
 ## Dropped
 

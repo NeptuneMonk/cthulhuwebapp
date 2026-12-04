@@ -161,9 +161,9 @@ Fund the address with Elektron (Elek) only. A new key has no coins until you sen
 
 The key is not encrypted at rest. Treat the WIF like a password. Losing it means you cannot decrypt incoming signals to that identity.
 
-## Contacts, voicemail, answering machine
+## Contacts and Pulse IDs
 
-Contacts are local: name, Elektron address, encryption public key (`pkx` and `pky`), optional avatar. Nothing is uploaded.
+Someone you can call is a local record: name, Elektron address, encryption public key. You share yours as a Pulse ID, a `pulse://id?a=…&x=…&y=…` text (the scheme follows `APP_ID_SCHEME` in `src/config/brand.js`). The call screen shows that text as a QR code and as something you can copy. The other person scans it with the device camera or pastes it. Recent IDs stay on this device so you can call back. Nothing about the ID is uploaded.
 
 Call settings (accept calls, answering machine, greeting, status text) are local too. The old Cthulhu API that published those settings is gone. The recipient's own app enforces them when a RING arrives:
 

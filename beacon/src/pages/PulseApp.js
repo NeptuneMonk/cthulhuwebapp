@@ -9,6 +9,9 @@ import { loadOrCreateIdentity } from '../storage/keys';
 import { loadSettings, loadGreeting } from '../storage/settings';
 import { addVoicemail, listVoicemails, deleteVoicemail } from '../storage/voicemail';
 import { addContact, loadContacts, removeContact, toDialerContact } from '../contacts/contacts';
+import { decodePulseId, loadDisplayName } from '../contacts/pulseId';
+import PulseIdCard from '../components/PulseIdCard';
+import QrScanner from '../components/QrScanner';
 import { createCallMonitor, decryptCallSignal } from '../signaling/webrtcPhone';
 import { addCallRecord, updateCallDuration, getCallHistory } from '../phone/callHistory';
 import { getCallLogs, clearCallLogs } from '../phone/callDebugLog';
@@ -29,6 +32,9 @@ export default function PulseApp() {
   const [history, setHistory] = useState([]);
   const [voicemails, setVoicemails] = useState([]);
   const [form, setForm] = useState({ name: '', address: '', pkx: '', pky: '' });
+  const [pasteId, setPasteId] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const [displayName, setDisplayName] = useState('');
   const [logs, setLogs] = useState([]);
   const activeCallRef = useRef(null);
   const incomingRef = useRef(null);
@@ -55,6 +61,7 @@ export default function PulseApp() {
     } catch (e) {
       toast.error(e.message || 'Could not create a signaling key');
     }
+    setDisplayName(loadDisplayName());
     refreshLists();
   }, [refreshLists]);
 
@@ -255,6 +262,23 @@ export default function PulseApp() {
     toast.success('Voicemail saved on this device');
   };
 
+  const saveIdText = (text) => {
+    const parsed = decodePulseId(text);
+    if (!parsed) {
+      toast.error('That text is not a Pulse ID');
+      return;
+    }
+    if (parsed.address === identity.address) {
+      toast.error('That ID is this device');
+      return;
+    }
+    addContact(parsed);
+    setPasteId('');
+    setScanning(false);
+    refreshLists();
+    toast.success(`Saved ${parsed.name || 'Pulse ID'}`);
+  };
+
   const submitContact = (e) => {
     e.preventDefault();
     if (!form.address.trim() || !form.pkx.trim() || !form.pky.trim()) {
@@ -326,15 +350,44 @@ export default function PulseApp() {
               ) : (
                 <>
                   <div className="flex items-center justify-between mb-3">
-                    <h2 className="text-[11px] font-mono tracking-widest text-green-400">CONTACTS</h2>
+                    <h2 className="text-[11px] font-mono tracking-widest text-green-400">RECENT IDS</h2>
                     <button type="button" onClick={() => setDialerOpen(true)}
-                      className="px-3 py-1.5 rounded border border-green-600/40 text-[10px] font-mono text-green-300"
+                      className="min-h-[44px] px-3 py-1.5 rounded border border-green-600/40 text-[10px] font-mono text-green-300"
                       data-testid="open-dialer">
                       OPEN DIALER
                     </button>
                   </div>
+                  <PulseIdCard identity={identity} displayName={displayName} onDisplayName={setDisplayName} />
+                  <div className="mb-4 space-y-2">
+                    <p className="text-[10px] font-mono text-green-500">ADD A PULSE ID</p>
+                    <textarea
+                      value={pasteId}
+                      onChange={(e) => setPasteId(e.target.value)}
+                      placeholder="Paste a pulse://id?… link"
+                      className="w-full h-16 bg-black/40 border border-green-900/40 rounded px-2 py-2 text-[11px] font-mono text-green-200"
+                      data-testid="paste-pulse-id"
+                    />
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => saveIdText(pasteId)}
+                        className="min-h-[44px] flex-1 rounded border border-green-700/40 text-[10px] font-mono text-green-300">
+                        SAVE PASTED ID
+                      </button>
+                      <button type="button" onClick={() => setScanning((v) => !v)}
+                        className="min-h-[44px] flex-1 rounded border border-amber-700/40 text-[10px] font-mono text-amber-200"
+                        data-testid="scan-pulse-id">
+                        {scanning ? 'CLOSE CAMERA' : 'SCAN QR'}
+                      </button>
+                    </div>
+                    {scanning && (
+                      <QrScanner
+                        onResult={saveIdText}
+                        onError={(message) => { toast.error(message || 'Camera unavailable'); setScanning(false); }}
+                        onClose={() => setScanning(false)}
+                      />
+                    )}
+                  </div>
                   {contacts.length === 0 && (
-                    <p className="text-[10px] font-mono text-green-800 mb-3">No contacts yet. Add someone&apos;s signaling address and encryption key.</p>
+                    <p className="text-[10px] font-mono text-green-800 mb-3">No recent IDs. Scan or paste someone&apos;s Pulse ID to call them.</p>
                   )}
                   <ul className="space-y-2 mb-4">
                     {contacts.map((c) => (
@@ -343,18 +396,21 @@ export default function PulseApp() {
                           <p className="text-[11px] font-mono text-green-300 truncate">{c.name}</p>
                           <p className="text-[9px] font-mono text-green-800 truncate">{c.address}</p>
                         </div>
-                        <button type="button" onClick={() => removeContact(c.address) || refreshLists()}
-                          className="text-[9px] font-mono text-red-700 hover:text-red-400">REMOVE</button>
+                        <button type="button" onClick={() => { removeContact(c.address); refreshLists(); }}
+                          className="min-h-[44px] text-[9px] font-mono text-red-700">REMOVE</button>
                       </li>
                     ))}
                   </ul>
-                  <form onSubmit={submitContact} className="grid gap-2" data-testid="add-contact">
-                    <input className="bg-black/40 border border-green-900/40 rounded px-2 py-1.5 text-[11px] font-mono" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-                    <input className="bg-black/40 border border-green-900/40 rounded px-2 py-1.5 text-[11px] font-mono" placeholder="Signaling address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-                    <input className="bg-black/40 border border-green-900/40 rounded px-2 py-1.5 text-[11px] font-mono" placeholder="Encryption PKX (hex)" value={form.pkx} onChange={(e) => setForm({ ...form, pkx: e.target.value })} />
-                    <input className="bg-black/40 border border-green-900/40 rounded px-2 py-1.5 text-[11px] font-mono" placeholder="Encryption PKY (hex)" value={form.pky} onChange={(e) => setForm({ ...form, pky: e.target.value })} />
-                    <button type="submit" className="py-2 rounded border border-green-700/40 text-[10px] font-mono text-green-300">SAVE CONTACT</button>
-                  </form>
+                  <details className="text-[10px] font-mono text-green-700">
+                    <summary className="cursor-pointer min-h-[44px] flex items-center">Enter an address and key by hand</summary>
+                    <form onSubmit={submitContact} className="grid gap-2 mt-2" data-testid="add-contact">
+                      <input className="bg-black/40 border border-green-900/40 rounded px-2 py-2 text-[11px] font-mono" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                      <input className="bg-black/40 border border-green-900/40 rounded px-2 py-2 text-[11px] font-mono" placeholder="Signaling address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+                      <input className="bg-black/40 border border-green-900/40 rounded px-2 py-2 text-[11px] font-mono" placeholder="Encryption PKX (hex)" value={form.pkx} onChange={(e) => setForm({ ...form, pkx: e.target.value })} />
+                      <input className="bg-black/40 border border-green-900/40 rounded px-2 py-2 text-[11px] font-mono" placeholder="Encryption PKY (hex)" value={form.pky} onChange={(e) => setForm({ ...form, pky: e.target.value })} />
+                      <button type="submit" className="min-h-[44px] rounded border border-green-700/40 text-[10px] font-mono text-green-300">SAVE</button>
+                    </form>
+                  </details>
                 </>
               )}
             </div>

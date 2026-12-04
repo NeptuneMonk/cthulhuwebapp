@@ -1,6 +1,6 @@
 /**
  * Phase 1 contacts: name, address, encryption public key (pkx/pky), optional avatar.
- * Stored only in this browser. A later change adds a shareable Pulse ID on top of this list.
+ * Stored only in this browser as recent Pulse IDs.
  */
 const STORAGE_KEY = 'pulse_contacts';
 
