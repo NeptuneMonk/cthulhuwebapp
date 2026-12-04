@@ -53,4 +53,4 @@ A two-browser call on Elektron was not placed. That needs two funded signaling k
 
 ## Repository
 
-The intended remote is `https://github.com/NeptuneMonk/Pulse-Mobile` with this app at the repository root. Push from this environment failed: `cursor[bot]` received 403. The app is in `beacon/` on `cthulhuwebapp` until someone with write access copies it across. See the README.
+The app lives at the root of `https://github.com/NeptuneMonk/Pulse-Mobile`. A copy remains in `beacon/` on `cthulhuwebapp` and does not modify the Cthulhu application. GitHub Pages for the product uses base path `/Pulse-Mobile`.

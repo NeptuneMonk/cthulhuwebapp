@@ -4,29 +4,17 @@
 
 Pulse Mobile places encrypted peer-to-peer voice and video calls. Call setup travels as short-lived Elektron transactions. After the WebRTC session connects, the chain is out of the path. Media goes directly between the two browsers.
 
-This directory is a self-contained React app. It does not import the Cthulhu application. The intended repository is [NeptuneMonk/Pulse-Mobile](https://github.com/NeptuneMonk/Pulse-Mobile), with these files at the **repository root** (not inside a `beacon/` folder).
+This repository is the app. It does not import the Cthulhu application. On [NeptuneMonk/Pulse-Mobile](https://github.com/NeptuneMonk/Pulse-Mobile) these files are the repository root.
 
-## Where this copy lives
+## GitHub Pages
 
-The cloud build environment could not push to `NeptuneMonk/Pulse-Mobile` (`cursor[bot]` received HTTP 403, and worker access to that repository was refused). This pull request therefore keeps the app in `beacon/` on `cthulhuwebapp` and does not modify the existing Cthulhu app.
-
-To publish it as its own project, copy the **contents** of `beacon/` to the root of `NeptuneMonk/Pulse-Mobile`:
-
-```bash
-git clone https://github.com/NeptuneMonk/Pulse-Mobile.git
-cp -a beacon/. Pulse-Mobile/
-cd Pulse-Mobile
-git checkout -b cursor/pulse-mobile-app
-git add -A
-git commit -m "Add Pulse Mobile"
-git push -u origin HEAD
-```
-
-That copy includes `.github/workflows/pages.yml`. On `main` it builds this app and deploys GitHub Pages to:
+`.github/workflows/pages.yml` builds this app on pushes to `main` and deploys to:
 
 https://neptunemonk.github.io/Pulse-Mobile/
 
-The asset base path is `/Pulse-Mobile`, set by `package.json` `"homepage"` and `PUBLIC_URL` in the workflow. The repository name is case-sensitive in that URL.
+The asset base path is `/Pulse-Mobile`, set by `package.json` `"homepage"` and `PUBLIC_URL` in the workflow. The repository name is case-sensitive in that URL. Enable GitHub Pages for the repository (source: GitHub Actions) before the first deploy.
+
+The same tree is also kept under `beacon/` on `cthulhuwebapp` so the extraction stays next to the code it came from. That copy does not change the Cthulhu app. Pages for the product belongs on this repository, because the base path is `/Pulse-Mobile`, not `/cthulhuwebapp`.
 
 ## What it is, and what it is not
 
@@ -182,7 +170,6 @@ A native wrapper such as Capacitor is not included. The app is a static build an
 ## Develop
 
 ```bash
-cd beacon          # or the Pulse-Mobile repo root after the move
 npm ci
 npm start
 ```

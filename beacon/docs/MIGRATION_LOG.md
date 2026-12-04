@@ -53,4 +53,4 @@ Each line is a move, a trim, or a behavior change from Cthulhu to Pulse Mobile. 
 
 The product name is Pulse Mobile (`src/config/brand.js`, `package.json` name `pulse-mobile`, `public/manifest.json`). The tagline is "Elektron-Mempool Signaled Voice & Video". GitHub Pages base path is `/Pulse-Mobile`.
 
-The app is in `beacon/` on `cthulhuwebapp` because a push to `NeptuneMonk/Pulse-Mobile` was denied for `cursor[bot]` (HTTP 403). Moving it is a file copy of this directory onto that repository's root. The Cthulhu frontend and backend were not edited.
+The app is the root of `NeptuneMonk/Pulse-Mobile`. The same files are also in `beacon/` on `cthulhuwebapp`. The Cthulhu frontend and backend were not edited.
